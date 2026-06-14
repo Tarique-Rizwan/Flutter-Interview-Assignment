@@ -1,0 +1,62 @@
+import 'package:flutter/material.dart';
+
+class PaginationScreen extends StatefulWidget {
+  @override
+  _PaginationScreenState createState() => _PaginationScreenState();
+}
+
+class _PaginationScreenState extends State<PaginationScreen> {
+  final ScrollController _scrollController = ScrollController();
+  List<int> _items = List.generate(20, (index) => index);
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(() {
+      // Check if we've scrolled to the bottom
+      if (_scrollController.position.pixels == _scrollController.position.maxScrollExtent) {
+        _loadMoreData();
+      }
+    });
+  }
+
+  Future<void> _loadMoreData() async {
+    if (_isLoading) return;
+    
+    setState(() => _isLoading = true);
+    
+    // Simulate network delay
+    await Future.delayed(Duration(seconds: 2));
+    
+    setState(() {
+      _items.addAll(List.generate(20, (index) => _items.length + index));
+      _isLoading = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Pagination')),
+      body: ListView.builder(
+        controller: _scrollController,
+        itemCount: _items.length + 1, // Extra item for the loading indicator
+        itemBuilder: (context, index) {
+          if (index == _items.length) {
+            return _isLoading 
+                ? Padding(padding: EdgeInsets.all(16.0), child: Center(child: CircularProgressIndicator()))
+                : SizedBox.shrink();
+          }
+          return ListTile(title: Text('Item ${_items[index]}'));
+        },
+      ),
+    );
+  }
+}

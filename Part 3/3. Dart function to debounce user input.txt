@@ -1,0 +1,30 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+
+class Debouncer {
+  final int milliseconds;
+  Timer? _timer;
+
+  Debouncer({required this.milliseconds});
+
+  void run(VoidCallback action) {
+    // If a timer is already running, cancel it
+    if (_timer != null) {
+      _timer!.cancel();
+    }
+    // Start a new timer
+    _timer = Timer(Duration(milliseconds: milliseconds), action);
+  }
+}
+
+/* Usage Example:
+final _debouncer = Debouncer(milliseconds: 500);
+
+TextField(
+  onChanged: (text) {
+    _debouncer.run(() {
+      print('Searching API for: $text'); 
+    });
+  },
+)
+*/
